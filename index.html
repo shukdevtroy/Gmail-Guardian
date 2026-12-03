@@ -179,8 +179,6 @@ footer{padding:48px 0;color:var(--muted);font-size:14.5px}
 .drow{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 .done-btn.is{background:var(--green);box-shadow:0 6px 18px rgba(52,168,83,.35);animation:pop .4s}
 @keyframes pop{50%{transform:scale(1.08)}}
-.vid{margin-top:22px;border-radius:14px;overflow:hidden;background:#000}.vid video{display:block;width:100%}
-.vid.hide{display:none}
 
 #top-btn{position:fixed;right:22px;bottom:22px;width:50px;height:50px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:22px;cursor:pointer;box-shadow:0 8px 22px rgba(234,67,53,.45);opacity:0;pointer-events:none;transform:translateY(14px);transition:.25s;z-index:60}
 #top-btn.show{opacity:1;pointer-events:auto;transform:none}
@@ -452,11 +450,10 @@ function renderSteps(){
   <div class="drow">${s.a=='cloud'?'<a class="btn btn-line btn-sm" target="_blank" rel="noopener" href="https://console.cloud.google.com/projectcreate">Open Google Cloud ↗</a>':''}${s.a=='copy'?'<button class="btn btn-line btn-sm" id="cpy" type="button">Copy scopes</button>':''}
   <button class="btn btn-red btn-sm done-btn ${isDone?'is':''}" id="dn" type="button">${isDone?'✓ Done':'Mark as done'}</button>
   ${cur<STEPS.length-1?'<button class="btn btn-line btn-sm" id="nx" type="button">Next →</button>':''}</div>
-  ${cur==0?'<div class="vid" id="vid"><video controls preload="none" playsinline><source src="setup.mp4" type="video/mp4"></video></div>':''}</div>`;
+  </div>`;
  $('#dn').onclick=()=>{isDone?done.delete(cur):done.add(cur);if(!isDone&&cur<STEPS.length-1)cur++;save();renderSteps();};
  const nx=$('#nx');if(nx)nx.onclick=()=>{cur++;save();renderSteps();};
  const cp=$('#cpy');if(cp)cp.onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(SC):Promise.reject()).then(()=>cp.textContent='Copied ✓').catch(()=>{const t=document.createElement('textarea');t.value=SC;document.body.appendChild(t);t.select();try{document.execCommand('copy');cp.textContent='Copied ✓'}catch(e){cp.textContent='Select and copy above'}t.remove()});};
- const v=$('#vid');if(v)v.querySelector('source').addEventListener('error',()=>v.classList.add('hide'));
 }
 $('#preset').onclick=()=>{done=new Set();cur=0;save();renderSteps();};
 renderSteps();
