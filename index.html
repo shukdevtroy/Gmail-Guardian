@@ -463,5 +463,42 @@ const tb=$('#top-btn');addEventListener('scroll',()=>tb.classList.toggle('show',
 tb.onclick=()=>scrollTo({top:0,behavior:'smooth'});
 })();
 </script>
+<script>
+/* clean URLs: /Gmail-Guardian/gallery instead of #gallery */
+(function(){
+  var BASE='/Gmail-Guardian/';
+  var ids=['gallery','features','demo','how','setup','faq','download'];
+  function current(){
+    var p=location.pathname;
+    if(p.indexOf(BASE)===0) p=p.slice(BASE.length);
+    return p.replace(/\/$/,'');
+  }
+  function go(id,smooth){
+    var el=document.getElementById(id);
+    if(el) el.scrollIntoView({behavior:smooth?'smooth':'auto'});
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('a[href^="#"]'); if(!a) return;
+    var id=a.getAttribute('href').slice(1);
+    if(id==='top'){
+      e.preventDefault(); scrollTo({top:0,behavior:'smooth'}); history.pushState({},'',BASE); return;
+    }
+    if(ids.indexOf(id)>-1){
+      e.preventDefault(); history.pushState({},'',BASE+id); go(id,true);
+    }
+  });
+  addEventListener('popstate',function(){
+    var id=current();
+    if(ids.indexOf(id)>-1) go(id,true); else scrollTo({top:0,behavior:'smooth'});
+  });
+  addEventListener('load',function(){
+    var id=current();
+    if(ids.indexOf(id)>-1){
+      history.replaceState({},'',BASE+id);
+      setTimeout(function(){go(id,false)},100);
+    }
+  });
+})();
+</script>
 </body>
 </html>
