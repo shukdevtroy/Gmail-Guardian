@@ -130,9 +130,23 @@ footer{padding:48px 0;color:var(--muted);font-size:14.5px}
 .tabs{display:flex;flex-wrap:wrap;gap:10px;margin:34px 0 26px}
 .tab{padding:10px 22px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font:inherit;font-weight:700;font-size:15px;color:var(--muted);cursor:pointer;transition:.18s}
 .tab:hover{border-color:var(--red);color:var(--red)}.tab[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}
-.shot{position:relative;border-radius:22px;box-shadow:0 30px 70px rgba(60,64,67,.28);overflow:hidden;background:#1b1530;aspect-ratio:1180/760}
-.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s;display:block}
-.shot img.on{opacity:1}
+
+/* Screenshots: no cropping, natural proportions */
+.shot{position:relative;border-radius:22px;box-shadow:0 30px 70px rgba(60,64,67,.28);overflow:hidden;background:var(--surface);line-height:0}
+.shot img{display:none;width:100%;height:auto;cursor:zoom-in}
+.shot img.on{display:block;animation:fadein .45s}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.zoom{position:absolute;top:14px;right:14px;z-index:2;width:42px;height:42px;border-radius:50%;border:0;background:rgba(32,33,36,.72);color:#fff;font-size:20px;line-height:1;cursor:pointer;backdrop-filter:blur(6px);transition:.18s}
+.zoom:hover{background:var(--red);transform:scale(1.08)}
+.lb{position:fixed;inset:0;z-index:100;background:rgba(10,12,16,.9);display:none;align-items:center;justify-content:center;padding:56px 70px}
+.lb.open{display:flex}
+.lb img{max-width:100%;max-height:100%;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:fadein .3s}
+.lb-btn{position:absolute;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:24px;cursor:pointer;transition:.18s}
+.lb-btn:hover{background:var(--red)}
+.lb-x{top:16px;right:16px}.lb-prev{left:12px;top:50%;transform:translateY(-50%)}.lb-next{right:12px;top:50%;transform:translateY(-50%)}
+.lb-cap{position:absolute;left:0;right:0;bottom:16px;text-align:center;color:#d0d4da;font-size:15px;padding:0 70px}
+@media(max-width:600px){.lb{padding:56px 10px}.lb-prev,.lb-next{top:auto;bottom:12px;transform:none}.lb-cap{display:none}}
+
 .cap{margin-top:18px;color:var(--muted);text-align:center;font-size:16px;min-height:28px}
 .demo{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:start}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
@@ -238,14 +252,15 @@ footer{padding:48px 0;color:var(--muted);font-size:14.5px}
       <button class="tab" role="tab" aria-selected="false" data-i="7">Settings</button>
     </div>
     <div class="shot">
-      <img class="on" src="Upload.PNG" alt="Upload your own credentials.json downloaded from Google OAuth" width="1180" height="760">
-      <img src="1.PNG" alt="Setup Guidelines for first time user" width="1180" height="760" loading="lazy">
-      <img src="2.PNG" alt="Setup Walkthrough Tutorial" width="1180" height="760" loading="lazy">
-      <img src="3.PNG" alt="Connect with Google" width="1180" height="760" loading="lazy">
-      <img src="4.PNG" alt="Check out the Dashboard" width="1180" height="760" loading="lazy">
-      <img src="5.PNG" alt="Check out the Block list" width="1180" height="760" loading="lazy">
-      <img src="6.PNG" alt="Detect spam and phishing email patterns and domains" width="1180" height="760" loading="lazy">
-      <img src="7.PNG" alt="Customize your settings" width="1180" height="760" loading="lazy">
+      <button class="zoom" id="zoom" type="button" aria-label="Enlarge screenshot" title="Enlarge">⤢</button>
+      <img class="on" src="Upload.PNG" alt="Upload your own credentials.json downloaded from Google OAuth">
+      <img src="1.PNG" alt="Setup Guidelines for first time user">
+      <img src="2.PNG" alt="Setup Walkthrough Tutorial">
+      <img src="3.PNG" alt="Connect with Google">
+      <img src="4.PNG" alt="Check out the Dashboard">
+      <img src="5.PNG" alt="Check out the Block list">
+      <img src="6.PNG" alt="Detect spam and phishing email patterns and domains">
+      <img src="7.PNG" alt="Customize your settings">
     </div>
     <p class="cap" id="cap"></p>
   </div>
@@ -408,17 +423,49 @@ footer{padding:48px 0;color:var(--muted);font-size:14.5px}
     <p class="disc">Gmail Guardian is an independent tool and is not affiliated with, endorsed by, or sponsored by Google LLC. Gmail, Google and Google Drive are trademarks of Google LLC. Permanently deleted email cannot be recovered; use at your own risk.</p>
   </div>
 </footer>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Screenshot viewer">
+  <button class="lb-btn lb-x" id="lbx" type="button" aria-label="Close">✕</button>
+  <button class="lb-btn lb-prev" id="lbp" type="button" aria-label="Previous">‹</button>
+  <img id="lbimg" alt="">
+  <button class="lb-btn lb-next" id="lbn" type="button" aria-label="Next">›</button>
+  <div class="lb-cap" id="lbcap"></div>
+</div>
+
 <button id="top-btn" aria-label="Back to top">↑</button>
 <script>
 (function(){
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const caps=["Upload your own credentials.json downloaded from Google OAuth.","Checkout the Setup Guidelines.","Checkout the interractive Setup Walkthrough tutorial.","Connect with your gmail that you used to setup.", "Dashboard presents you with the analytics and Live Activity.", "Block list displays the email address that you blocked.", "You can block particular domains or patterns of email addresses.", "Customize your settings to your preference."];
-const tabs=$$('.tab'),imgs=$$('.shot img');
-function show(i){tabs.forEach((t,j)=>t.setAttribute('aria-selected',j==i));imgs.forEach((m,j)=>m.classList.toggle('on',j==i));$('#cap').textContent=caps[i]}
+const tabs=$$('.tab'),imgs=$$('.shot img'),lb=$('#lb'),lbi=$('#lbimg');
+let idx=0;
+function show(i){
+  idx=i;
+  tabs.forEach((t,j)=>t.setAttribute('aria-selected',j==i));
+  imgs.forEach((m,j)=>m.classList.toggle('on',j==i));
+  $('#cap').textContent=caps[i];
+  if(lb.classList.contains('open')){lbi.src=imgs[i].src;lbi.alt=imgs[i].alt;$('#lbcap').textContent=caps[i]}
+}
 tabs.forEach(t=>t.onclick=()=>show(+t.dataset.i));show(0);
 let gi=0,gt=setInterval(()=>{gi=(gi+1)%4;show(gi)},5500);
 $('.tabs').addEventListener('click',()=>clearInterval(gt));
+
+function openLb(){clearInterval(gt);lb.classList.add('open');document.body.style.overflow='hidden';show(idx)}
+function closeLb(){lb.classList.remove('open');document.body.style.overflow=''}
+const step=d=>show((idx+d+imgs.length)%imgs.length);
+$('#zoom').onclick=openLb;
+imgs.forEach(m=>m.addEventListener('click',openLb));
+$('#lbx').onclick=closeLb;
+$('#lbp').onclick=()=>step(-1);
+$('#lbn').onclick=()=>step(1);
+lb.addEventListener('click',e=>{if(e.target===lb)closeLb()});
+addEventListener('keydown',e=>{
+  if(!lb.classList.contains('open'))return;
+  if(e.key==='Escape')closeLb();
+  if(e.key==='ArrowLeft')step(-1);
+  if(e.key==='ArrowRight')step(1);
+});
 
 const MAILS=[
 {n:"Maya from work",e:"maya@workmail.com",s:"Lunch on Thursday?",c:"#4285f4"},
