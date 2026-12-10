@@ -228,16 +228,24 @@ footer{padding:48px 0;color:var(--muted);font-size:14.5px}
     <h2>See it before you install it.</h2>
     <p class="lead">Real screens from the app. Dark glass, a live radar, and nothing you have to figure out.</p>
     <div class="tabs" role="tablist">
-      <button class="tab" role="tab" aria-selected="true" data-i="0">Connect</button>
-      <button class="tab" role="tab" aria-selected="false" data-i="1">Dashboard</button>
-      <button class="tab" role="tab" aria-selected="false" data-i="2">Block list</button>
-      <button class="tab" role="tab" aria-selected="false" data-i="3">Settings</button>
+      <button class="tab" role="tab" aria-selected="true" data-i="0">Upload</button>
+      <button class="tab" role="tab" aria-selected="false" data-i="1">Setup</button>
+      <button class="tab" role="tab" aria-selected="false" data-i="2">Walkthrough</button>
+      <button class="tab" role="tab" aria-selected="false" data-i="3">Connect</button>
+      <button class="tab" role="tab" aria-selected="false" data-i="4">Dashboard</button>
+      <button class="tab" role="tab" aria-selected="false" data-i="5">Block list</button>
+      <button class="tab" role="tab" aria-selected="false" data-i="6">Connect</button>
+      <button class="tab" role="tab" aria-selected="false" data-i="7">Settings</button>
     </div>
     <div class="shot">
-      <img class="on" src="connect.png" alt="Gmail Guardian connect screen with a Connect with Google button" width="1180" height="760">
-      <img src="dashboard.png" alt="Dashboard with the radar, stat cards and live activity log" width="1180" height="760" loading="lazy">
-      <img src="blocklist.png" alt="Block list showing blocked senders and domains" width="1180" height="760" loading="lazy">
-      <img src="settings.png" alt="Settings page" width="1180" height="760" loading="lazy">
+      <img class="on" src="Upload.PNG" alt="Upload your own credentials.json downloaded from Google OAuth" width="1180" height="760">
+      <img src="1.PNG" alt="Setup Guidelines for first time user" width="1180" height="760" loading="lazy">
+      <img src="2.PNG" alt="Setup Walkthrough Tutorial" width="1180" height="760" loading="lazy">
+      <img src="3.PNG" alt="Connect with Google" width="1180" height="760" loading="lazy">
+      <img src="4.PNG" alt="Check out the Dashboard" width="1180" height="760" loading="lazy">
+      <img src="5.PNG" alt="Check out the Block list" width="1180" height="760" loading="lazy">
+      <img src="6.PNG" alt="Detect spam and phishing email patterns and domains" width="1180" height="760" loading="lazy">
+      <img src="7.PNG" alt="Customize your settings" width="1180" height="760" loading="lazy">
     </div>
     <p class="cap" id="cap"></p>
   </div>
@@ -405,7 +413,7 @@ footer{padding:48px 0;color:var(--muted);font-size:14.5px}
 (function(){
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const caps=["The first screen. Pick your credentials file, then sign in with Google's own page.","Live radar, stats and an activity log that shows every sweep as it happens.","Paste addresses or domains. Each one shows how many emails it destroyed.","Choose Trash or permanent delete, sweep interval, rule look-back and cloud sync."];
+const caps=["Upload your own credentials.json downloaded from Google OAuth.","Checkout the Setup Guidelines.","Checkout the interractive Setup Walkthrough tutorial.","Connect with your gmail that you used to setup.", "Dashboard presents you with the analytics and Live Activity.", "Block list displays the email address that you blocked.", "You can block particular domains or patterns of email addresses.", "Customize your settings to your preference."];
 const tabs=$$('.tab'),imgs=$$('.shot img');
 function show(i){tabs.forEach((t,j)=>t.setAttribute('aria-selected',j==i));imgs.forEach((m,j)=>m.classList.toggle('on',j==i));$('#cap').textContent=caps[i]}
 tabs.forEach(t=>t.onclick=()=>show(+t.dataset.i));show(0);
